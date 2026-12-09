@@ -1,4 +1,5 @@
 import java.util.Scanner;
+import java.util.ArrayList;
 
 /**
  * Controls the main game flow and menu system.
@@ -12,6 +13,8 @@ public class Game {
 
     private Scanner input;
     private Player player;
+    private ArrayList<Character> characters;
+    private ArrayList<InventoryItem> inventory;
     private boolean running;
 
     /**
@@ -19,6 +22,8 @@ public class Game {
      */
     public Game() {
         input = new Scanner(System.in);
+        characters = new ArrayList<>();
+        inventory = new ArrayList<>();
         running = true;
     }
 
@@ -40,12 +45,21 @@ public class Game {
                     chooseGameMode();
                     break;
                 case 3:
-                    viewPlayer();
+                    addCharacter();
                     break;
                 case 4:
-                    runPlaceholderAction();
+                    viewCharacters();
                     break;
                 case 5:
+                    addInventoryItem();
+                    break;
+                case 6:
+                    viewInventory();
+                    break;
+                case 7:
+                    viewPlayer();
+                    break;
+                case 8:
                     exitGame();
                     break;
                 default:
@@ -64,9 +78,12 @@ public class Game {
         System.out.println("========== MAIN MENU ==========");
         System.out.println("1. Create Player");
         System.out.println("2. Choose Game Theme");
-        System.out.println("3. View Player");
-        System.out.println("4. Start Placeholder Action");
-        System.out.println("5. Exit");
+        System.out.println("3. Add Character");
+        System.out.println("4. View Characters");
+        System.out.println("5. Add Inventory Item");
+        System.out.println("6. View Inventory");
+        System.out.println("7. View Player");
+        System.out.println("8. Exit");
         System.out.println("================================");
     }
 
@@ -122,6 +139,72 @@ public class Game {
     }
 
     /**
+     * Creates a character and stores it in the character collection.
+     */
+    private void addCharacter() {
+        String name = Utils.readNonEmptyString(input, "Enter character name: ");
+        int power = Utils.readInt(input, "Enter character power: ");
+
+        if (power < 0) {
+            System.out.println("Power cannot be negative.");
+            return;
+        }
+
+        Character character = new Character(name, power);
+        characters.add(character);
+        System.out.println("Character added successfully.");
+    }
+
+    /**
+     * Displays all characters stored in the collection.
+     */
+    private void viewCharacters() {
+        Utils.printHeader("CHARACTERS");
+
+        if (characters.isEmpty()) {
+            System.out.println("No characters have been added yet.");
+            return;
+        }
+
+        for (int i = 0; i < characters.size(); i++) {
+            System.out.println((i + 1) + ". " + characters.get(i).getSummary());
+        }
+    }
+
+    /**
+     * Creates an inventory item and stores it in the inventory collection.
+     */
+    private void addInventoryItem() {
+        String name = Utils.readNonEmptyString(input, "Enter item name: ");
+        int quantity = Utils.readInt(input, "Enter item quantity: ");
+
+        if (quantity < 0) {
+            System.out.println("Quantity cannot be negative.");
+            return;
+        }
+
+        InventoryItem item = new InventoryItem(name, quantity);
+        inventory.add(item);
+        System.out.println("Inventory item added successfully.");
+    }
+
+    /**
+     * Displays all inventory items stored in the collection.
+     */
+    private void viewInventory() {
+        Utils.printHeader("INVENTORY");
+
+        if (inventory.isEmpty()) {
+            System.out.println("The inventory is empty.");
+            return;
+        }
+
+        for (int i = 0; i < inventory.size(); i++) {
+            System.out.println((i + 1) + ". " + inventory.get(i).getSummary());
+        }
+    }
+
+    /**
      * Displays current player information.
      */
     private void viewPlayer() {
@@ -136,19 +219,6 @@ public class Game {
         System.out.println("Theme: " + (player.getGameMode() == null
                 ? "Not selected"
                 : player.getGameMode().getDisplayName()));
-    }
-
-    /**
-     * Placeholder method students can replace with real features later.
-     */
-    private void runPlaceholderAction() {
-        if (player == null) {
-            System.out.println("Create a player first.");
-            return;
-        }
-
-        System.out.println(player.getName() + " is getting ready for future missions...");
-        System.out.println("This is a placeholder for later gameplay features.");
     }
 
     /**
