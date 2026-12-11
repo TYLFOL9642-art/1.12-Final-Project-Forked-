@@ -51,15 +51,18 @@ public class Game {
                     viewCharacters();
                     break;
                 case 5:
-                    addInventoryItem();
+                    performCharacterActions();
                     break;
                 case 6:
-                    viewInventory();
+                    addInventoryItem();
                     break;
                 case 7:
-                    viewPlayer();
+                    viewInventory();
                     break;
                 case 8:
+                    viewPlayer();
+                    break;
+                case 9:
                     exitGame();
                     break;
                 default:
@@ -80,10 +83,11 @@ public class Game {
         System.out.println("2. Choose Game Theme");
         System.out.println("3. Add Character");
         System.out.println("4. View Characters");
-        System.out.println("5. Add Inventory Item");
-        System.out.println("6. View Inventory");
-        System.out.println("7. View Player");
-        System.out.println("8. Exit");
+        System.out.println("5. Perform Character Actions");
+        System.out.println("6. Add Inventory Item");
+        System.out.println("7. View Inventory");
+        System.out.println("8. View Player");
+        System.out.println("9. Exit");
         System.out.println("================================");
     }
 
@@ -142,6 +146,18 @@ public class Game {
      * Creates a character and stores it in the character collection.
      */
     private void addCharacter() {
+        System.out.println();
+        System.out.println("Choose a character type:");
+        System.out.println("1. Warrior");
+        System.out.println("2. Hacker");
+        System.out.println("3. Explorer");
+        int type = Utils.readInt(input, "Enter character type: ");
+
+        if (type < 1 || type > 3) {
+            System.out.println("Invalid character type.");
+            return;
+        }
+
         String name = Utils.readNonEmptyString(input, "Enter character name: ");
         int power = Utils.readInt(input, "Enter character power: ");
 
@@ -150,9 +166,23 @@ public class Game {
             return;
         }
 
-        Character character = new Character(name, power);
+        Character character;
+        switch (type) {
+            case 1:
+                character = new Warrior(name, power);
+                break;
+            case 2:
+                character = new Hacker(name, power);
+                break;
+            case 3:
+                character = new Explorer(name, power);
+                break;
+            default:
+                return;
+        }
+
         characters.add(character);
-        System.out.println("Character added successfully.");
+        System.out.println(character.getSummary() + " added successfully.");
     }
 
     /**
@@ -168,6 +198,22 @@ public class Game {
 
         for (int i = 0; i < characters.size(); i++) {
             System.out.println((i + 1) + ". " + characters.get(i).getSummary());
+        }
+    }
+
+    /**
+     * Runs each stored character's overridden action through its parent reference.
+     */
+    private void performCharacterActions() {
+        Utils.printHeader("CHARACTER ACTIONS");
+
+        if (characters.isEmpty()) {
+            System.out.println("Add a character before performing actions.");
+            return;
+        }
+
+        for (Character character : characters) {
+            character.performAction();
         }
     }
 
