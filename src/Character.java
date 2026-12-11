@@ -1,7 +1,7 @@
 /**
  * Represents a character in the game.
  *
- * Programmers will expand this class in later weeks.
+ * Base class for the different character types in the game.
  */
 public class Character {
 
@@ -31,5 +31,9 @@ public class Character {
 
     public String getSummary() {
         return "Character: " + name + " | Power: " + power;
+    }
+
+    public void performAction() {
+        System.out.println(name + " takes a basic action.");
     }
 }
