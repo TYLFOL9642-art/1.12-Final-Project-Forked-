@@ -19,6 +19,7 @@ public class Game {
     private ArrayList<Mission> missions;
     private int missionsCompleted;
     private boolean running;
+    private Random random;
 
     /**
      * Constructs the game and prepares required resources.
@@ -32,6 +33,7 @@ public class Game {
         missions.add(new Mission("Defend the Outpost", 8, 75, 60));
         missions.add(new Mission("Recover the Artifact", 12, 100, 80));
         missionsCompleted = 0;
+        random = new Random();
         running = true;
     }
 
@@ -111,7 +113,7 @@ public class Game {
      * Creates a player if one does not already exist.
      */
     private void createPlayer() {
-        if (player != null) {
+        if (player != null && player.getHealth() > 0) {
             System.out.println("A player has already been created.");
             return;
         }
@@ -245,6 +247,14 @@ public class Game {
             return;
         }
 
+        for (InventoryItem item : inventory) {
+            if (item.getName().equalsIgnoreCase(name)) {
+                item.setQuantity(item.getQuantity() + quantity);
+                System.out.println("Inventory updated: " + item.getSummary());
+                return;
+            }
+        }
+
         InventoryItem item = new InventoryItem(name, quantity);
         inventory.add(item);
         System.out.println("Inventory item added successfully.");
@@ -294,6 +304,10 @@ public class Game {
             System.out.println("Create a player before starting a mission.");
             return;
         }
+        if (player.getHealth() == 0) {
+            System.out.println("Your player has no health remaining. Create a new player to continue.");
+            return;
+        }
         if (characters.isEmpty()) {
             System.out.println("Add a character before starting a mission.");
             return;
@@ -330,7 +344,7 @@ public class Game {
         Utils.printHeader("MISSION: " + mission.getTitle());
         character.performAction();
 
-        int missionScore = character.getPower() + new Random().nextInt(7);
+        int missionScore = character.getPower() + random.nextInt(7);
         if (missionScore >= mission.getDifficulty()) {
             mission.completeMission();
             missionsCompleted++;
@@ -369,6 +383,9 @@ public class Game {
         System.out.println("Health: " + player.getHealth());
         System.out.println("Credits: " + player.getCredits());
         System.out.println("Missions Completed: " + missionsCompleted + " / " + missions.size());
+        if (missionsCompleted == missions.size()) {
+            System.out.println("Congratulations! All missions are complete.");
+        }
 
         for (Mission mission : missions) {
             System.out.println("- " + mission.getTitle() + ": "
