@@ -1,4 +1,5 @@
 import java.util.InputMismatchException;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 /**
@@ -40,6 +41,9 @@ public class Utils {
             } catch (InputMismatchException e) {
                 input.nextLine(); // clear invalid input
                 System.out.println("Invalid input. Please enter a number.");
+            } catch (NoSuchElementException e) {
+                System.out.println("No input is available. Returning to the menu.");
+                return -1;
             }
         }
     }
